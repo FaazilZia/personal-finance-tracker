@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Dashboard Overview</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-success shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total Income</h5>
+                <p class="card-text fs-3">${{ "{:.2f}".format(total_income) }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-danger shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Total Expense</h5>
+                <p class="card-text fs-3">${{ "{:.2f}".format(total_expense) }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white {% if net_balance >= 0 %}bg-primary{% else %}bg-secondary{% endif %} shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Net Balance</h5>
+                <p class="card-text fs-3">${{ "{:.2f}".format(net_balance) }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-light">
+        <h4>Monthly Spending Trends 📈</h4>
+    </div>
+    <div class="card-body text-center">
+        {% if plot_url %}
+            <img src="data:image/png;base64,{{ plot_url }}" class="img-fluid" alt="Monthly Expense/Income Plot">
+        {% else %}
+            <p>Add some entries to see the visualization!</p>
+        {% endif %}
+    </div>
+</div>
+
+<h4 class="mt-4">Recent Entries</h4>
+<table class="table table-hover table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in entries %}
+        <tr class="{% if entry.type == 'Income' %}table-success{% else %}table-danger{% endif %}">
+            <td>{{ entry.date }}</td>
+            <td>{{ entry.type }}</td>
+            <td>${{ "{:.2f}".format(entry.amount) }}</td>
+            <td>{{ entry.category }}</td>
+            <td>{{ entry.description }}</td>
+            <td>
+                <form method="POST" action="{{ url_for('delete_entry', id=entry.id) }}" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                            onclick="return confirm('Are you sure you want to delete this entry?');">
+                        Delete
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
